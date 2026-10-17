@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto SV — Panel Interno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans:wght@300;400&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-logo">
+        <img
+          src="img/logo/logo-letras.png"
+          alt="Auto SV"
+          class="header-logo-img"
+        />
+        <span class="header-area" id="header-area" hidden></span>
+      </div>
+
+      <h1 class="header-title" id="header-title">INICIAR SESIÓN</h1>
+
+      <button
+        class="header-menu-btn"
+        id="menu-toggle"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="header-nav" id="header-nav">
+        <ul>
+          <li>
+            <a href="#" class="nav-link is-active" data-view="inicio">Inicio</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-view="cobranzas">Cobranzas</a>
+          </li>
+          <li><a href="#" class="nav-link" data-view="ventas">Ventas</a></li>
+          <li>
+            <a href="#" class="nav-link" data-view="vehiculos">Vehículos</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-view="formularios"
+              >Formularios y Acuerdos</a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="banner">
+      <div class="banner-overlay"></div>
+      <button
+        type="button"
+        class="btn-volver"
+        id="btn-volver"
+        hidden
+        aria-label="Volver a la pantalla anterior"
+      >
+        &larr; VOLVER
+      </button>
+      <div class="banner-content" id="banner-content"></div>
+    </div>
+
+    <div class="content-zone" id="content-zone">
+      <section class="auth-card" id="pantalla-verificando">
+        <img
+          src="img/logo/AUTOSVLOGO.png"
+          alt="Auto SV"
+          class="auth-card-logo"
+        />
+        <div id="google-btn"></div>
+        <p class="auth-card-text" id="texto-verificando" hidden>
+          Verificando...
+        </p>
+      </section>
+
+      <section class="auth-card" id="pantalla-bienvenida" hidden>
+        <img
+          src="img/logo/AUTOSVLOGO.png"
+          alt="Auto SV"
+          class="auth-card-logo"
+        />
+        <p class="auth-card-text" id="texto-bienvenida">¡Bienvenido!</p>
+      </section>
+
+      <section class="auth-card" id="pantalla-no-autorizado" hidden>
+        <img
+          src="img/logo/AUTOSVLOGO.png"
+          alt="Auto SV"
+          class="auth-card-logo"
+        />
+        <p class="auth-card-text">Acceso NO Autorizado</p>
+      </section>
+
+      <main id="app-main" hidden></main>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <img
+            src="img/logo/AUTOSVLOGO.png"
+            alt="Auto SV"
+            class="footer-logo"
+          />
+          <p>Autos usados, Autos 0KM y Motos 0KM en La Rioja y Catamarca.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Sucursales</h4>
+          <p>Casa Central – Adolfo E. Dávila 247, La Rioja</p>
+          <p>Sucursal Ventas – Av. Facundo Quiroga 439, La Rioja</p>
+          <p>
+            Venta Directa y Consignaciones – Av. Coronel Felipe Varela 1400, La
+            Rioja
+          </p>
+          <p>Sucursal Catamarca – Av. Alem 975, Catamarca</p>
+        </div>
+        <div class="footer-col">
+          <h4>Contacto</h4>
+          <p>WhatsApp La Rioja: +54 9 380 478-3030</p>
+          <p>WhatsApp Catamarca: +54 9 383 489-0338</p>
+          <p>Email: autosv.multimarcas@gmail.com</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p id="footer-user" hidden></p>
+        <p>
+          &copy; <span id="footer-year"></span> Auto SV. Todos los derechos
+          reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/permisos.js"></script>
+    <script src="js/actividad.js"></script>
+    <script src="js/documentos.js"></script>
+    <script src="js/api-vehiculos.js"></script>
+    <script src="js/api-finanzas.js"></script>
+    <script src="js/api-facturacion.js"></script>
+    <script src="js/api-cobranzas.js"></script>
+    <script src="js/api-ventas.js"></script>
+    <script src="js/router.js"></script>
+    <script src="views/inicio.js"></script>
+    <script src="views/vehiculos.js"></script>
+    <script src="views/cobranzas.js"></script>
+    <script src="views/ventas.js"></script>
+    <script src="views/formularios.js"></script>
+    <script src="views/finanzas.js"></script>
+    <script src="views/devolucion.js"></script>
+    <script src="views/recibo-cancelatorio.js"></script>
+    <script src="views/no-rodamiento.js"></script>
+    <script src="views/autorizacion-retiro.js"></script>
+    <script src="views/cesion-derechos.js"></script>
+    <script src="views/nota-extravio.js"></script>
+    <script src="views/adjudicacion.js"></script>
+    <script src="views/vehiculos-autos.js"></script>
+    <script src="views/vehiculos-gastos.js"></script>
+    <script src="views/vehiculos-historial.js"></script>
+    <script src="views/finanzas-cuaderno.js"></script>
+    <script src="views/finanzas-ingreso-egreso.js"></script>
+    <script src="views/finanzas-facturacion.js"></script>
+    <script src="views/cobranzas-cobrar.js"></script>
+    <script src="views/cobranzas-planillas.js"></script>
+    <script src="views/cobranzas-observaciones.js"></script>
+    <script src="views/ventas-vendedores.js"></script>
+    <script src="views/ventas-equipos.js"></script>
+    <script src="views/ventas-cargar.js"></script>
+    <script src="views/ventas-dato.js"></script>
+    <script src="js/fotos-vehiculos.js"></script>
+    <script src="views/ventas-control.js"></script>
+  </body>
+</html>
