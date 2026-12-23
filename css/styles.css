@@ -3357,3 +3357,337 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
   opacity: 0.6;
   cursor: wait;
 }
+/* ===== VEHÍCULOS - FICHA DEL AUTO, CARRUSEL Y MODAL (Historial / Autos) ===== */
+
+/* ----- Filtros ----- */
+.vf-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+.vf-filtros-fila {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+.vf-filtro-patente {
+  flex: 0 1 300px;
+}
+
+/* ----- Ficha ----- */
+.vf-ficha {
+  background: #161616;
+  border-radius: 26px;
+  padding: 0 0.7rem 0.7rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.vf-ficha-titulo {
+  color: var(--blanco);
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.7rem;
+  padding: 0.55rem 1rem;
+  word-break: break-word;
+}
+.vf-ficha-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #6f6f6f;
+  border-radius: 0 0 18px 18px;
+  overflow: hidden;
+}
+.vf-ficha-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem 1.4rem 1.2rem 3rem;
+}
+
+.vf-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.vf-campo label {
+  color: var(--blanco);
+  font-weight: 800;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  min-width: 0;
+}
+.vf-campo input[type="text"],
+.vf-campo input[type="date"],
+.vf-campo select,
+.vf-campo .doc-input-monto {
+  flex: 1;
+  min-width: 0;
+}
+.vf-campo input[type="text"],
+.vf-campo input[type="date"],
+.vf-campo select {
+  width: 100%;
+  height: 36px;
+  border: none;
+  border-radius: 14px;
+  background: var(--blanco);
+  padding: 0 0.9rem;
+  font-family: var(--fuente);
+  font-size: 0.95rem;
+  color: var(--negro);
+  outline: none;
+}
+.vf-campo .doc-input-monto input[type="text"] {
+  padding-left: 1.7rem;
+}
+.vf-campo input:focus,
+.vf-campo select:focus {
+  box-shadow: 0 0 0 3px var(--rojo);
+}
+.vf-campo input.is-invalid {
+  background: #fff3b0;
+}
+/* Solo lectura (Historial): se ve igual que un campo normal */
+.vf-ficha input:disabled,
+.vf-ficha select:disabled {
+  opacity: 1;
+  background: var(--blanco);
+  color: var(--negro);
+  -webkit-text-fill-color: var(--negro);
+  cursor: default;
+}
+.vf-ficha select:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.vf-campo--corto {
+  max-width: 380px;
+}
+.vf-fila2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem 1rem;
+}
+
+.vf-fichas-tec {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+.vf-fichas-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.vf-fichas-titulo {
+  color: var(--blanco);
+  font-weight: 800;
+  text-align: center;
+}
+.vf-campo--ficha label {
+  min-width: 165px;
+}
+.vf-campo--ficha select {
+  width: 120px;
+  flex: 0 0 120px;
+  height: 32px;
+}
+.vf-ver-carpeta {
+  min-width: 0;
+  padding: 0.35rem 1.8rem;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+.vf-ver-carpeta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ----- Carrusel de fotos ----- */
+.vf-fotos {
+  position: relative;
+  min-height: 360px;
+  background: #e9e9e9;
+}
+.vf-fotos-vacio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  color: #555;
+  font-weight: 600;
+  text-align: center;
+}
+/* Imagen de fondo cuando no hay fotos (guardarla en img/autos/sin-fotos.png) */
+.vf-fotos-vacio--imagen {
+  background: #e9e9e9 url("../img/autos/sin-fotos.png") center / cover no-repeat;
+}
+.vf-fotos-vacio--imagen span {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.3rem 0.8rem;
+  border-radius: 10px;
+}
+.vf-fotos-vacio--imagen span:empty {
+  display: none;
+}
+.vf-carrusel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+}
+.vf-carrusel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vf-carrusel-cargando {
+  color: #ddd;
+  padding: 1rem;
+  text-align: center;
+}
+.vf-carrusel-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--blanco);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.vf-carrusel-flecha:hover {
+  background: var(--rojo);
+}
+.vf-carrusel-flecha--izq {
+  left: 0.7rem;
+}
+.vf-carrusel-flecha--der {
+  right: 0.7rem;
+}
+.vf-carrusel-contador {
+  position: absolute;
+  bottom: 0.6rem;
+  right: 0.8rem;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--blanco);
+  font-size: 0.85rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 10px;
+}
+
+/* ----- Tabla del Historial ----- */
+.hs-tabla td.hs-mecanico {
+  cursor: copy;
+  text-decoration: underline dotted;
+}
+.hs-ayuda {
+  color: #ddd;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 0.6rem;
+}
+
+/* Chip de estado PROPUESTA (tabla de Autos) */
+.au-chip--propuesta {
+  background: #fde293;
+  color: #7a4a00;
+}
+
+/* ----- Modal Agregar / Actualizar auto ----- */
+.vf-modal {
+  align-items: flex-start;
+  overflow-y: auto;
+}
+.vf-modal-contenido {
+  max-width: 1280px;
+  margin: auto 0;
+  padding: 1.6rem 1.6rem 1.4rem;
+}
+.vf-modal-botones {
+  margin-bottom: 1.1rem;
+}
+.vf-modal-datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem 1.4rem;
+  margin-bottom: 1rem;
+}
+.vf-modal-datos .vf-campo label {
+  font-size: 1.15rem;
+}
+.vf-modal .vf-ficha {
+  margin-bottom: 0;
+}
+.vf-modal .doc-form-mensaje {
+  margin-bottom: 0.8rem;
+}
+.vf-modal .ca-resultados {
+  margin-bottom: 1rem;
+}
+
+/* ----- Responsive ----- */
+@media (max-width: 900px) {
+  .vf-filtros-fila {
+    flex-wrap: wrap;
+  }
+  .vf-filtro-patente {
+    flex: 1 1 100%;
+  }
+  .vf-ficha-cuerpo {
+    grid-template-columns: 1fr;
+  }
+  .vf-ficha-datos {
+    padding: 1rem 1rem 1.2rem;
+  }
+  .vf-fotos {
+    min-height: 280px;
+  }
+  .vf-modal-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .vf-ficha-titulo {
+    font-size: 1.25rem;
+  }
+  .vf-campo {
+    flex-wrap: wrap;
+  }
+  .vf-campo label {
+    flex: 1 1 100%;
+  }
+  .vf-fila2,
+  .vf-modal-datos {
+    grid-template-columns: 1fr;
+  }
+  .vf-campo--ficha {
+    flex-wrap: nowrap;
+  }
+  .vf-campo--ficha label {
+    flex: 0 0 auto;
+    min-width: 150px;
+  }
+  .vf-ver-carpeta {
+    width: 100%;
+  }
+  .vf-modal {
+    padding: 0.6rem;
+  }
+  .vf-modal-contenido {
+    padding: 1.2rem 0.9rem;
+  }
+}
