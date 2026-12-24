@@ -1,9 +1,11 @@
 // ===== VEHÍCULOS - GASTOS =====
-const CARPETA_RECIBOS_AUTOS =
-  "https://drive.google.com/drive/folders/1RNTyauc2BYddGTyXr2FbJemFUIxwX7To";
+// Carpeta HISTORIAL VEHICULOS (los recibos se guardan en la carpeta de cada auto)
+const CARPETA_HISTORIAL_VEHICULOS =
+  "https://drive.google.com/drive/folders/1zKGey8BxPS9E25GoSFhjByI7CruEbf9b";
 
 let gsAutos = [];
 let gsProximoRecibo = "";
+let gsProximaFactura = "";
 let gastoCargado = null;
 let gastoParaAbrir = null; // lo completa el Historial al tocar una fila
 let autoParaGasto = null; // lo completa la página Autos (botón CARGAR GASTO)
@@ -14,11 +16,22 @@ function renderVehiculosGastos(usuario) {
   const main = document.getElementById("app-main");
   gsAutos = [];
   gsProximoRecibo = "";
+  gsProximaFactura = "";
   gastoCargado = null;
 
   main.innerHTML = `
     <section class="doc-form-section">
       <form class="doc-form" id="form-gasto" autocomplete="off" novalidate>
+
+        <div class="doc-form-row">
+          <div class="doc-field gs-field-tipo">
+            <label for="gs-tipo">TIPO</label>
+            <select id="gs-tipo">
+              <option value="RECIBO">RECIBO</option>
+              <option value="FACTURA">FACTURA</option>
+            </select>
+          </div>
+        </div>
 
         <div class="doc-form-row">
           <div class="doc-field">
@@ -85,6 +98,10 @@ function renderVehiculosGastos(usuario) {
               <input type="text" id="gs-monto" inputmode="numeric">
             </div>
           </div>
+          <label class="gs-tiene" for="gs-tiene">
+            <span>TIENE RECIBO/FACTURA</span>
+            <input type="checkbox" id="gs-tiene">
+          </label>
         </div>
 
         <div class="doc-form-botones">
@@ -95,7 +112,7 @@ function renderVehiculosGastos(usuario) {
             <button type="button" class="doc-btn gs-accion" id="gs-guardar">GUARDAR<br>GASTO</button>`
               : ""
           }
-          <a href="${CARPETA_RECIBOS_AUTOS}" target="_blank" rel="noopener" class="doc-btn">VER<br>RECIBOS</a>
+          <a href="${CARPETA_HISTORIAL_VEHICULOS}" target="_blank" rel="noopener" class="doc-btn">VER<br>CARPETAS</a>
         </div>
 
         <p class="doc-form-mensaje" id="gs-mensaje" hidden></p>
@@ -159,6 +176,12 @@ function renderVehiculosGastos(usuario) {
   });
   form.addEventListener("change", actualizarVistaGasto);
 
+  // TIPO: muestra el próximo N° disponible (el definitivo se asigna al guardar)
+  $("gs-tipo").addEventListener("change", () => {
+    if (!gastoCargado) $("gs-numero").value = proximoNumeroGasto();
+    actualizarVistaGasto();
+  });
+
   // Botones
   $("gs-buscar").addEventListener("click", () => buscarGastoPorNumero(usuario));
   $("gs-numero").addEventListener("keydown", (e) => {
@@ -207,6 +230,9 @@ function cargarDatosGastos(usuario) {
     .then((res) => {
       gsAutos = res.autos;
       gsProximoRecibo = res.proximoRecibo;
+      gsProximaFactura = res.proximaFactura || "FA-000000";
+      if (!gastoCargado)
+        document.getElementById("gs-numero").value = proximoNumeroGasto();
 
       const listaAutos = document.getElementById("gs-lista-autos");
       listaAutos.innerHTML = "";
@@ -243,7 +269,7 @@ function datosVistaGasto() {
   const v = (id) => document.getElementById(id).value.trim();
   const monto = soloDigitos(v("gs-monto"));
   return {
-    factura: gastoCargado ? gastoCargado.numero : gsProximoRecibo,
+    factura: gastoCargado ? gastoCargado.numero : proximoNumeroGasto(),
     fecha: partesFecha(v("gs-fecha")).texto,
     auto: v("gs-auto"),
     patente: v("gs-patente"),
@@ -291,12 +317,21 @@ function actualizarPatentesGasto(patenteElegida) {
   if (patentes.includes(anterior)) select.value = anterior;
 }
 
+function proximoNumeroGasto() {
+  return document.getElementById("gs-tipo").value === "FACTURA"
+    ? gsProximaFactura
+    : gsProximoRecibo;
+}
+
 // ----- Formulario -----
 function limpiarFormularioGasto() {
   const $ = (id) => document.getElementById(id);
   $("form-gasto").reset();
   $("gs-fecha").value = hoyISO();
   $("gs-metodo").value = "TRANSFERENCIA";
+  $("gs-tipo").value = "RECIBO";
+  $("gs-tipo").disabled = false;
+  $("gs-numero").value = gsProximoRecibo;
   document
     .querySelectorAll("#form-gasto .is-invalid")
     .forEach((el) => el.classList.remove("is-invalid"));
@@ -308,6 +343,9 @@ function limpiarFormularioGasto() {
 function cargarGastoEnFormulario(g) {
   const $ = (id) => document.getElementById(id);
   gastoCargado = g;
+  $("gs-tipo").value = g.tipo === "FA" ? "FACTURA" : "RECIBO";
+  $("gs-tipo").disabled = true; // el tipo sale del N° del gasto cargado
+  $("gs-tiene").checked = g.enCarpeta === true;
   $("gs-numero").value = g.numero;
   $("gs-fecha").value = g.fecha || hoyISO();
   $("gs-mecanico").value = g.mecanico === "-" ? "" : g.mecanico;
@@ -332,6 +370,8 @@ function datosParaApiGasto() {
     monto: soloDigitos(v("gs-monto")),
     metodo: v("gs-metodo"),
     fecha: v("gs-fecha"),
+    tipo: v("gs-tipo"),
+    tieneComprobante: document.getElementById("gs-tiene").checked,
   };
 }
 
@@ -381,6 +421,18 @@ function enviarGasto(modo, usuario) {
       msg,
       "error",
       `Hay un gasto cargado (N° ${gastoCargado.numero}). Para modificarlo usá 🔄; para cargar uno nuevo tocá 🧹 primero.`,
+    );
+    return;
+  }
+  if (
+    modo === "generar" &&
+    !gastoCargado &&
+    document.getElementById("gs-tipo").value !== "RECIBO"
+  ) {
+    mostrarMensajeDoc(
+      msg,
+      "error",
+      "GENERAR RECIBO es solo para el TIPO RECIBO. Para una factura usá GUARDAR GASTO.",
     );
     return;
   }
@@ -444,9 +496,7 @@ function enviarGasto(modo, usuario) {
         );
       }
 
-      gastoCargado = g;
-      document.getElementById("gs-numero").value = g.numero;
-      actualizarVistaGasto();
+      cargarGastoEnFormulario(g);
 
       registrarActividad(
         "VEHICULOS",

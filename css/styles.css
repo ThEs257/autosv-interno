@@ -3691,3 +3691,58 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
     padding: 1.2rem 0.9rem;
   }
 }
+/* ===== GASTOS: TIPO, casilla TIENE RECIBO/FACTURA y columnas nuevas del Historial ===== */
+.gs-tiene {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--blanco);
+  font-weight: 800;
+  cursor: pointer;
+  align-self: center;
+}
+.gs-tiene input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--rojo);
+  cursor: pointer;
+}
+#gs-tipo:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.hs-comp {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.hs-comp--recibo {
+  background: #d6f2dc;
+  color: #1b6b32;
+}
+.hs-comp--factura {
+  background: #dbe9fb;
+  color: #1a4f9c;
+}
+.hs-comp--falta {
+  background: #fbd5d3;
+  color: #a1140c;
+}
+.hs-en-carpeta {
+  text-align: center;
+}
+.hs-en-carpeta input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rojo);
+  cursor: pointer;
+}
+.hs-en-carpeta input:disabled {
+  cursor: default;
+}
+.gs-field-tipo {
+  flex: 0 1 435px;
+}

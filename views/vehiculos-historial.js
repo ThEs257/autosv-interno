@@ -69,10 +69,11 @@ function renderVehiculosHistorial(usuario) {
               <tr>
                 <th>N° FACTURA</th><th>PARA</th><th>AUTO</th><th>PATENTE</th>
                 <th>DESCRIPCIÓN</th><th>MONTO</th><th>PAGO</th><th>FECHA</th>
+                <th>RECIBO/FACTURA</th><th>EN CARPETA</th>
               </tr>
             </thead>
             <tbody id="hs-tbody">
-              <tr><td colspan="8" class="autos-vacio">Cargando historial...</td></tr>
+              <tr><td colspan="10" class="autos-vacio">Cargando historial...</td></tr>
             </tbody>
           </table>
         </div>
@@ -141,6 +142,7 @@ function renderVehiculosHistorial(usuario) {
   $("hs-tbody").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-numero]");
     if (!tr) return;
+    if (e.target.closest(".hs-en-carpeta")) return; // la casilla tiene su propio manejo
     const td = e.target.closest("td");
     clearTimeout(hsTimerClick);
     hsTimerClick = setTimeout(() => {
@@ -157,9 +159,15 @@ function renderVehiculosHistorial(usuario) {
       hsAplicarFiltros();
     }, 260);
   });
+  // EN CARPETA (columna K): solo ADMLR la puede marcar / desmarcar
+  $("hs-tbody").addEventListener("change", (e) => {
+    const casilla = e.target.closest(".hs-en-carpeta input");
+    if (casilla) hsMarcarEnCarpeta(casilla, usuario);
+  });
   $("hs-tbody").addEventListener("dblclick", (e) => {
     const tr = e.target.closest("tr[data-numero]");
     if (!tr) return;
+    if (e.target.closest(".hs-en-carpeta")) return;
     clearTimeout(hsTimerClick);
     gastoParaAbrir = tr.dataset.numero;
     navegarA("vehiculos-gastos");
@@ -204,7 +212,7 @@ function cargarHistorial(usuario) {
     .catch((err) => {
       const tb = document.getElementById("hs-tbody");
       if (tb)
-        tb.innerHTML = `<tr><td colspan="8" class="autos-vacio">No se pudo cargar el historial: ${vfEsc(err.message)}</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="10" class="autos-vacio">No se pudo cargar el historial: ${vfEsc(err.message)}</td></tr>`;
     });
 }
 
@@ -318,7 +326,7 @@ function renderTablaHistorial() {
 
   const tbody = document.getElementById("hs-tbody");
   if (!visibles.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="autos-vacio">No hay gastos que coincidan.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="autos-vacio">No hay gastos que coincidan.</td></tr>`;
     return;
   }
   tbody.innerHTML = visibles
@@ -333,7 +341,37 @@ function renderTablaHistorial() {
         <td class="hs-monto">${g.monto ? "$" + formatoMiles(String(g.monto)) : ""}</td>
         <td>${vfEsc(g.metodo)}</td>
         <td>${vfEsc(partesFecha(g.fecha).texto)}</td>
+        <td><span class="hs-comp hs-comp--${(g.comprobante || "vacio").toLowerCase()}">${vfEsc(g.comprobante)}</span></td>
+        <td class="hs-en-carpeta"><input type="checkbox" ${g.enCarpeta ? "checked" : ""} ${hsUsuario.rol === "ADMLR" ? "" : "disabled"}
+          title="${hsUsuario.rol === "ADMLR" ? "Marcar si el archivo ya está en la carpeta del auto" : "Solo lectura"}"></td>
       </tr>`,
     )
     .join("");
+}
+
+// Guarda al instante la casilla EN CARPETA del gasto
+function hsMarcarEnCarpeta(casilla, usuario) {
+  const tr = casilla.closest("tr[data-numero]");
+  const g = hsGastos.find((x) => x.numero === tr.dataset.numero);
+  if (!g) return;
+  const valor = casilla.checked;
+  casilla.disabled = true;
+  llamarApiVehiculos(
+    "marcarEnCarpeta",
+    { fila: g.fila, numero: g.numero, valor: valor },
+    usuario,
+  )
+    .then((res) => {
+      g.enCarpeta = res.enCarpeta;
+      g.fila = res.fila;
+    })
+    .catch((err) => {
+      casilla.checked = !valor;
+      mostrarMensajeDoc(
+        document.getElementById("hs-mensaje"),
+        "error",
+        `No se pudo guardar el N° ${g.numero}: ${err.message}`,
+      );
+    })
+    .finally(() => (casilla.disabled = false));
 }
