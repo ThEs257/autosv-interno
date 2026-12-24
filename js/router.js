@@ -79,6 +79,15 @@ const VISTAS = {
       renderCobranzasObservaciones(usuario);
     },
   },
+  "cobranzas-calendario": {
+    titulo: "CALENDARIO",
+    render: function (usuario) {
+      document.getElementById("banner-content").innerHTML = `
+        <img src="img/iconos/icono-calendario.png" alt="Calendario">
+        <p class="banner-subtitle">Calendario</p>`;
+      renderCobranzasCalendario(usuario);
+    },
+  },
   "formularios-devolucion": {
     titulo: "DEVOLUCIÓN",
     render: function (usuario) {

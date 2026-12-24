@@ -17,6 +17,12 @@ const SUBMENU_COBRANZAS = [
     descripcion: "Ingreso / Egreso - Cuaderno",
     icono: "img/iconos/icono-finanzas.png",
   },
+  {
+    vista: "cobranzas-calendario",
+    titulo: "Calendario",
+    descripcion: "Viajes - Dev - Feriados",
+    icono: "img/iconos/icono-calendario.png",
+  },
 ];
 
 function renderCobranzas(usuario) {
