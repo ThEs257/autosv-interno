@@ -88,12 +88,14 @@ function renderCobranzasCalendario(usuario) {
   main.innerHTML = `
     <section class="doc-form-section cl-pagina">
       <div class="cl-controles">
+        <button type="button" class="cl-flecha" id="cl-anterior" aria-label="Mes anterior" title="Mes anterior">‹</button>
         <label for="cl-mes">Mes</label>
         <select id="cl-mes">${opcMeses}</select>
         <label for="cl-anio">Año</label>
         <select id="cl-anio">${opcAnios}</select>
-        <span class="cl-estado" id="cl-estado"></span>
+        <button type="button" class="cl-flecha" id="cl-siguiente" aria-label="Mes siguiente" title="Mes siguiente">›</button>
       </div>
+      <p class="cl-estado" id="cl-estado"></p>
       <div class="cl-calendario">
         <div class="cl-cabecera">
           <span><b class="cl-largo">Lunes</b><b class="cl-corto">Lun</b></span>
@@ -116,6 +118,8 @@ function renderCobranzasCalendario(usuario) {
   const $ = (id) => document.getElementById(id);
   $("cl-mes").value = String(hoy.getMonth() + 1);
   $("cl-anio").value = String(hoy.getFullYear());
+  $("cl-anterior").addEventListener("click", () => clMoverMes(-1));
+  $("cl-siguiente").addEventListener("click", () => clMoverMes(1));
   $("cl-mes").addEventListener("change", () => clCargarMes());
   $("cl-anio").addEventListener("change", () => clCargarMes());
   $("cl-grilla").addEventListener("click", (e) => {
@@ -125,7 +129,21 @@ function renderCobranzasCalendario(usuario) {
   clRenderGrilla();
   clCargarMes();
 }
-
+// ‹ › : pasa al mes anterior o siguiente (cambia de año si hace falta)
+function clMoverMes(paso) {
+  const { anio, mes } = clMesActual();
+  const nueva = new Date(anio, mes - 1 + paso, 1);
+  const selAnio = document.getElementById("cl-anio");
+  const a = String(nueva.getFullYear());
+  if (![...selAnio.options].some((o) => o.value === a)) {
+    const op = new Option(a, a);
+    if (paso < 0) selAnio.insertBefore(op, selAnio.firstChild);
+    else selAnio.appendChild(op);
+  }
+  selAnio.value = a;
+  document.getElementById("cl-mes").value = String(nueva.getMonth() + 1);
+  clCargarMes();
+}
 function clMesActual() {
   return {
     anio: Number(document.getElementById("cl-anio").value),

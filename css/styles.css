@@ -3750,9 +3750,34 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
 .cl-controles {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.6rem 1rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+/* Botones ‹ › para pasar de mes */
+.cl-flecha {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: #707070;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 4px;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.cl-flecha:hover {
+  background: var(--rojo);
+  color: var(--blanco);
+  transform: scale(1.08);
 }
 .cl-controles label {
   color: var(--blanco);
@@ -3774,6 +3799,9 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
 .cl-estado {
   color: #eee;
   font-size: 0.9rem;
+  text-align: center;
+  min-height: 1.2em;
+  margin-bottom: 0.8rem;
 }
 
 .cl-calendario {
@@ -4273,11 +4301,20 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
   .cl-controles label {
     font-size: 1rem;
   }
+  .cl-controles {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
   .cl-controles select {
     min-width: 0;
     flex: 1;
     font-size: 0.95rem;
     padding: 0 0.4rem;
+  }
+  .cl-flecha {
+    width: 34px;
+    height: 34px;
+    font-size: 1.6rem;
   }
   .cl-largo {
     display: none;
