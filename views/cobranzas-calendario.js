@@ -583,6 +583,11 @@ function clFormEvento(evento) {
     paleta.hidden = true;
     pintar();
   });
+  // Si la paleta está abierta y se toca en otro lado del formulario, se cierra
+  modal.addEventListener("click", (e) => {
+    if (!paleta.hidden && !e.target.closest(".cl-form-color"))
+      paleta.hidden = true;
+  });
   modal.querySelector("#cl-volver").addEventListener("click", clRenderDia);
   modal
     .querySelector("#cl-nombre")

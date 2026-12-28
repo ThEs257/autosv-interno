@@ -4207,6 +4207,10 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
   padding: 0.5rem;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
+/* La paleta se oculta cuando está cerrada (si no, display:grid la deja siempre visible) */
+.cl-paleta[hidden] {
+  display: none;
+}
 .cl-paleta-op {
   display: flex;
   align-items: center;
