@@ -4366,3 +4366,326 @@ a.fa-btn-cliente:hover .fa-icono-cuil {
   font-weight: 800;
   font-size: 1.6rem;
 }
+/* ===== CALENDARIO: botón DEVOLUCIONES y devolución hecha ===== */
+.cl-ir-devoluciones {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.2rem;
+}
+.cl-btn-devoluciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 260px;
+  justify-content: center;
+}
+.cl-btn-devoluciones img {
+  width: 34px;
+  height: 34px;
+  filter: brightness(0) invert(1);
+}
+.cl-punto--hecha {
+  opacity: 0.45;
+}
+
+/* ===== COBRANZAS - DEVOLUCIONES ===== */
+.dv-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.2rem;
+  margin-bottom: 1.2rem;
+}
+.dv-accion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: none;
+  color: var(--blanco);
+  font-family: var(--fuente);
+  font-weight: 800;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.dv-accion img {
+  width: 64px;
+  height: 64px;
+  transition: transform 0.15s;
+}
+.dv-accion:hover img {
+  transform: scale(1.08);
+}
+.dv-accion:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dv-accion:disabled img {
+  transform: none;
+}
+
+.dv-subtitulo {
+  text-align: center;
+  color: #d9d9d9;
+  font-weight: 800;
+  font-size: 1.3rem;
+  text-decoration: underline;
+  margin-bottom: 0.8rem;
+}
+.dv-fila {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.8rem;
+  margin-bottom: 1.2rem;
+}
+.dv-campo-soli {
+  flex: 0 1 300px;
+}
+.dv-campo-grow {
+  flex: 1;
+}
+.dv-wsp img {
+  width: 40px;
+  height: 40px;
+}
+.dv-fila--fecha {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.dv-fila--fecha .vf-campo {
+  flex: 1 1 280px;
+}
+.dv-campo-monto {
+  align-items: flex-start;
+}
+.dv-campo-monto > label {
+  padding-top: 0.45rem;
+}
+.dv-monto-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.dv-sugerido {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #ffe9a8;
+  font-family: var(--fuente);
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+.dv-sugerido[hidden] {
+  display: none;
+}
+.dv-asignar {
+  min-width: 0;
+  padding: 0.4rem 1.4rem;
+  font-size: 1.15rem;
+}
+
+.dv-filtrar-titulo {
+  color: #d9d9d9;
+  font-weight: 800;
+  font-size: 1.4rem;
+  margin: 1.4rem 0 0.6rem;
+}
+.dv-filtros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.8rem 1.4rem;
+  margin-bottom: 1rem;
+}
+.dv-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.dv-filtro label {
+  color: #d9d9d9;
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-align: center;
+}
+.dv-filtro select {
+  height: 38px;
+  border: none;
+  border-radius: 12px;
+  padding: 0 0.7rem;
+  font-family: var(--fuente);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Tabla: colores por estado */
+.dv-tabla {
+  font-size: 0.85rem;
+}
+.dv-tabla td.dv-td-cliente {
+  text-align: left;
+  white-space: nowrap;
+}
+.dv-tabla tbody tr.dv-f-pendiente td {
+  background: #fde3c4; /* durazno: sin fecha de devolución */
+}
+.dv-tabla tbody tr.dv-f-asignada td {
+  background: #cfe6fb; /* celeste: con fecha asignada, falta hacerla */
+}
+.dv-tabla tbody tr.dv-f-hecha td {
+  background: #5e5e5e; /* gris oscuro tachado: devolución hecha */
+  color: #d0d0d0;
+  text-decoration: line-through;
+}
+.dv-tabla tbody tr.is-seleccionado td {
+  box-shadow:
+    inset 0 3px 0 var(--rojo),
+    inset 0 -3px 0 var(--rojo);
+  font-weight: 700;
+}
+.dv-tabla td.dv-check {
+  text-align: center;
+  text-decoration: none;
+}
+.dv-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rojo);
+  cursor: pointer;
+}
+.dv-check input:disabled {
+  cursor: default;
+}
+.dv-ref--pendiente {
+  background: #fde3c4;
+}
+.dv-ref--asignada {
+  background: #cfe6fb;
+}
+.dv-ref--hecha {
+  background: #5e5e5e;
+}
+
+/* ----- Modal Información devolución ----- */
+.dv-modal {
+  align-items: flex-start;
+  overflow-y: auto;
+}
+.dv-modal-contenido {
+  max-width: 1200px;
+  margin: auto 0;
+  padding: 1.8rem 1.8rem 1.4rem;
+}
+.dv-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.dv-mfila {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem 1.6rem;
+}
+.dv-mfila > .vf-campo {
+  flex: 1 1 0;
+}
+.dv-m-soli {
+  flex: 0 1 300px !important;
+}
+.dv-m-ctas {
+  flex: 0 1 190px !important;
+}
+.dv-m-tel .dv-wsp img {
+  width: 34px;
+  height: 34px;
+}
+.dv-check-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--blanco);
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.dv-check-campo input {
+  width: 30px;
+  height: 30px;
+  accent-color: #111;
+  cursor: pointer;
+}
+.dv-mfila--obs {
+  justify-content: space-between;
+}
+.dv-etiqueta {
+  color: var(--blanco);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.dv-m-doc {
+  flex: 0 1 320px !important;
+}
+.dv-obs {
+  width: 100%;
+  min-height: 100px;
+  border: none;
+  border-radius: 14px;
+  padding: 0.7rem 0.9rem;
+  font-family: var(--fuente);
+  font-size: 0.95rem;
+  resize: vertical;
+}
+.dv-acciones--modal {
+  margin: 1.2rem 0 1rem;
+}
+.dv-modal .dv-fila--fecha {
+  margin-bottom: 0.6rem;
+}
+.dv-modal .vf-campo select:disabled {
+  opacity: 0.75;
+}
+
+/* ----- Responsive ----- */
+@media (max-width: 900px) {
+  .dv-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dv-mfila {
+    flex-wrap: wrap;
+  }
+  .dv-mfila > .vf-campo,
+  .dv-m-soli,
+  .dv-m-ctas,
+  .dv-m-doc {
+    flex: 1 1 100% !important;
+  }
+  .dv-accion {
+    font-size: 1.1rem;
+  }
+  .dv-accion img {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 600px) {
+  .dv-fila {
+    flex-wrap: wrap;
+  }
+  .dv-campo-soli,
+  .dv-campo-grow {
+    flex: 1 1 100%;
+  }
+  .dv-acciones {
+    gap: 0.8rem 1.2rem;
+    justify-content: center;
+  }
+  .dv-filtro label {
+    font-size: 1rem;
+  }
+  .dv-modal-contenido {
+    padding: 1.4rem 0.9rem 1rem;
+  }
+}

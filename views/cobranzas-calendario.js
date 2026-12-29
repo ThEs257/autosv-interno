@@ -30,6 +30,7 @@ const CL_DIAS = [
 
 let clUsuario = null;
 let clMeses = {}; // "2026-12" -> { eventos, efemerides }
+let clDevoluciones = []; // devoluciones con FECHA DEVOLUCIÓN (API Devoluciones), punto rojo
 let clPuedeEditar = false;
 let clDiaAbierto = null; // "2026-12-24"
 let clSeleccion = null; // item elegido en la lista del día
@@ -73,6 +74,7 @@ function llamarApiCalendario(accion, datos, usuario) {
 function renderCobranzasCalendario(usuario) {
   clUsuario = usuario;
   clMeses = {};
+  clDevoluciones = [];
   clPuedeEditar = false;
   const hoy = new Date();
   const main = document.getElementById("app-main");
@@ -112,7 +114,12 @@ function renderCobranzasCalendario(usuario) {
         <span><i class="cl-ref cl-ref--propuesta"></i> Días de propuestas (1 al 10)</span>
         <span><i class="cl-ref cl-ref--nolaboral"></i> Día no laboral</span>
         <span><i class="cl-punto cl-punto--efemeride"></i> Feriado / efeméride</span>
+        <span><i class="cl-punto" style="background:${CL_ROJO}"></i> Devolución</span>
       </p>
+      <div class="cl-ir-devoluciones">
+        <button type="button" class="doc-btn cl-btn-devoluciones" id="cl-devoluciones">
+          <img src="img/iconos/icono-devoluciones.png" alt=""> DEVOLUCIONES</button>
+      </div>
     </section>`;
 
   const $ = (id) => document.getElementById(id);
@@ -126,8 +133,25 @@ function renderCobranzasCalendario(usuario) {
     const celda = e.target.closest(".cl-dia[data-fecha]");
     if (celda) clAbrirDia(celda.dataset.fecha);
   });
+  $("cl-devoluciones").addEventListener("click", () =>
+    navegarA("cobranzas-devoluciones"),
+  );
   clRenderGrilla();
   clCargarMes();
+  clCargarDevoluciones();
+}
+
+// Devoluciones con fecha asignada (se muestran en rojo; se modifican desde la página Devoluciones)
+function clCargarDevoluciones() {
+  if (typeof llamarApiDevoluciones !== "function") return;
+  llamarApiDevoluciones("listarDevoluciones", {}, clUsuario)
+    .then((res) => {
+      clDevoluciones = (res.devoluciones || []).filter((d) => d.fechaDev);
+      if (!document.getElementById("cl-grilla")) return;
+      clRenderGrilla();
+      if (clDiaAbierto && document.getElementById("cl-modal")) clRenderDia();
+    })
+    .catch(() => {}); // si falla, el calendario sigue funcionando sin las devoluciones
 }
 // ‹ › : pasa al mes anterior o siguiente (cambia de año si hace falta)
 function clMoverMes(paso) {
@@ -199,6 +223,7 @@ function clDatosDia(fecha) {
   const delDia = datos.eventos.filter((ev) => ev.fecha === fecha);
   const marcas = delDia.filter((ev) => ev.tipo === "FERIADO");
   return {
+    devoluciones: clDevoluciones.filter((d) => d.fechaDev === fecha),
     eventos: delDia.filter((ev) => ev.tipo !== "FERIADO"),
     efemerides: datos.efemerides
       .filter((ef) => ef.fecha === fecha)
@@ -248,7 +273,7 @@ function clRenderGrilla() {
       continue;
     }
     const fecha = `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
-    const { eventos, efemerides } = clDatosDia(fecha);
+    const { eventos, efemerides, devoluciones } = clDatosDia(fecha);
     const clases = ["cl-dia"];
     if (domingo) clases.push("cl-dia--domingo");
     else if (clColorDia(fecha)) clases.push("cl-dia--" + clColorDia(fecha));
@@ -265,6 +290,12 @@ function clRenderGrilla() {
         .map(
           (ev) =>
             `<i class="cl-punto${ev.color === "BLANCO" ? " cl-punto--blanco" : ""}" style="background:${clHex(ev.color)}" title="${clEsc(ev.nombre)}"></i>`,
+        )
+        .join("") +
+      devoluciones
+        .map(
+          (d) =>
+            `<i class="cl-punto${d.devuelta ? " cl-punto--hecha" : ""}" style="background:${CL_ROJO}" title="Devolución: ${clEsc(d.cliente)}"></i>`,
         )
         .join("");
     html += `
@@ -331,7 +362,7 @@ function clAbrirDia(fecha) {
 function clRenderDia() {
   const fecha = clDiaAbierto;
   const t = clTituloDia(fecha);
-  const { eventos, efemerides } = clDatosDia(fecha);
+  const { eventos, efemerides, devoluciones } = clDatosDia(fecha);
   const items = efemerides
     .map((ef) => ({
       clave: ef.id,
@@ -348,6 +379,17 @@ function clRenderDia() {
         blanco: ev.color === "BLANCO",
         evento: ev,
         descripcion: ev.descripcion,
+      })),
+    )
+    .concat(
+      devoluciones.map((d) => ({
+        clave: "dev-" + d.fila,
+        nombre: d.cliente + (d.devuelta ? " (devolución hecha)" : ""),
+        color: CL_ROJO,
+        devolucion: d,
+        descripcion:
+          `Devolución – SOLI ${d.soli}\nMonto: ${d.montoDev ? "$" + formatoMiles(String(d.montoDev)) : "sin monto"}` +
+          `\n${d.prov || ""}${d.loc ? " · " + d.loc : ""}\nEstado: ${d.devuelta ? "HECHA" : "PENDIENTE"}`,
       })),
     );
   if (clSeleccion && !items.some((x) => x.clave === clSeleccion))
@@ -404,6 +446,16 @@ function clRenderDia() {
     if (!elegido)
       return mostrarMensajeDoc(msg, "error", "Elegí un evento de la lista.");
     if (elegido.efemeride) return clFormFeriado(elegido.efemeride);
+    if (elegido.devolucion) {
+      // Abre la página Devoluciones con esa devolución elegida
+      devolucionParaAbrir = {
+        fila: elegido.devolucion.fila,
+        soli: elegido.devolucion.soli,
+        cliente: elegido.devolucion.cliente,
+      };
+      clCerrarModal();
+      return navegarA("cobranzas-devoluciones");
+    }
     clFormEvento(elegido.evento);
   });
   modal.querySelector("#cl-eliminar").addEventListener("click", () => {
@@ -414,6 +466,12 @@ function clRenderDia() {
         msg,
         "error",
         "Los feriados no se pueden eliminar.",
+      );
+    if (elegido.devolucion)
+      return mostrarMensajeDoc(
+        msg,
+        "error",
+        "Las devoluciones se modifican desde la página Devoluciones (botón Modificar).",
       );
     if (!window.confirm(`¿Eliminar el evento "${elegido.nombre}"?`)) return;
     mostrarMensajeDoc(msg, "info", "Eliminando...");
@@ -489,7 +547,7 @@ function clElegirTipo() {
   const modal = clAbrirModal(`
     <div class="cl-elegir">
       <button type="button" class="cl-opcion" id="cl-op-devolucion">
-        <img src="img/iconos/icono-cobrar.png" alt=""><span>Devolución</span></button>
+        <img src="img/iconos/icono-devoluciones.png" alt=""><span>Devolución</span></button>
       <span class="cl-elegir-o">o</span>
       <button type="button" class="cl-opcion" id="cl-op-evento">
         <img src="img/iconos/icono-calendario.png" alt=""><span>Evento</span></button>
@@ -499,15 +557,12 @@ function clElegirTipo() {
   modal
     .querySelector("#cl-op-evento")
     .addEventListener("click", () => clFormEvento(null));
-  modal
-    .querySelector("#cl-op-devolucion")
-    .addEventListener("click", () =>
-      mostrarMensajeDoc(
-        modal.querySelector("#cl-mensaje"),
-        "info",
-        "Las devoluciones se configuran en el próximo paso.",
-      ),
-    );
+  modal.querySelector("#cl-op-devolucion").addEventListener("click", () => {
+    // Va a Devoluciones con la FECHA DEVOLUCIÓN precargada para asignarla a un cliente
+    devolucionFechaInicial = clDiaAbierto;
+    clCerrarModal();
+    navegarA("cobranzas-devoluciones");
+  });
   modal.querySelector("#cl-volver").addEventListener("click", clRenderDia);
 }
 
